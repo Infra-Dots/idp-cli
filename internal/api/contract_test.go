@@ -229,15 +229,15 @@ func TestAgentHistoryForJobIsAList(t *testing.T) {
 func TestOrganizationHasNoDisplayName(t *testing.T) {
 	// OrganizationSerializer has no display_name; these are the fields it does
 	// expose that are worth showing.
-	body := `[{"id":"o1","name":"my-org","execution_mode":"remote","agents_enabled":true,
-	           "drift_detection_enabled":false,"is_trial":false,"created_at":"2026-01-02T03:04:05Z"}]`
+	body := `[{"id":"o1","name":"my-org","settings":{"execution_mode":"remote","agents_enabled":true,
+	           "drift_detection_enabled":false},"is_trial":false,"created_at":"2026-01-02T03:04:05Z"}]`
 	c, _ := newTestClient(t, jsonHandler(200, body))
 
 	orgs, err := c.ListOrganizations()
 	if err != nil {
 		t.Fatalf("ListOrganizations: %v", err)
 	}
-	if orgs[0].ExecutionMode != "remote" || !orgs[0].AgentsEnabled {
+	if orgs[0].Settings.ExecutionMode != "remote" || !orgs[0].Settings.AgentsEnabled {
 		t.Errorf("org fields not decoded: %+v", orgs[0])
 	}
 	if orgs[0].CreatedAt == "" {
