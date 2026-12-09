@@ -2,17 +2,23 @@ package api
 
 import "fmt"
 
-// Organization represents an InfraDots organization.
+// Organization represents an InfraDots organization. Its configuration is
+// nested under settings, mirroring OrganizationSerializer.
 type Organization struct {
-	ID                    string `json:"id"`
-	Name                  string `json:"name"`
+	ID           string               `json:"id"`
+	Name         string               `json:"name"`
+	Settings     OrganizationSettings `json:"settings"`
+	IsTrial      bool                 `json:"is_trial"`
+	TrialEnddate string               `json:"trial_enddate"`
+	CreatedAt    string               `json:"created_at"`
+	UpdatedAt    string               `json:"updated_at"`
+}
+
+// OrganizationSettings is the organization's configuration object.
+type OrganizationSettings struct {
 	ExecutionMode         string `json:"execution_mode"`
 	AgentsEnabled         bool   `json:"agents_enabled"`
 	DriftDetectionEnabled bool   `json:"drift_detection_enabled"`
-	IsTrial               bool   `json:"is_trial"`
-	TrialEnddate          string `json:"trial_enddate"`
-	CreatedAt             string `json:"created_at"`
-	UpdatedAt             string `json:"updated_at"`
 }
 
 // UserToken represents a personal API token.

@@ -32,7 +32,7 @@ func newListCmd() *cobra.Command {
 			headers := []string{"NAME", "EXECUTION MODE", "AGENTS", "ID"}
 			rows := make([][]string, len(orgs))
 			for i, o := range orgs {
-				rows[i] = []string{o.Name, o.ExecutionMode, boolStr(o.AgentsEnabled), o.ID}
+				rows[i] = []string{o.Name, o.Settings.ExecutionMode, boolStr(o.Settings.AgentsEnabled), o.ID}
 			}
 			return p.Print(orgs, headers, rows)
 		},

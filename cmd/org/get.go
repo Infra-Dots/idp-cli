@@ -32,9 +32,9 @@ func newGetCmd() *cobra.Command {
 			rows := [][]string{
 				{"name", o.Name},
 				{"id", o.ID},
-				{"execution_mode", o.ExecutionMode},
-				{"agents_enabled", boolStr(o.AgentsEnabled)},
-				{"drift_detection_enabled", boolStr(o.DriftDetectionEnabled)},
+				{"execution_mode", o.Settings.ExecutionMode},
+				{"agents_enabled", boolStr(o.Settings.AgentsEnabled)},
+				{"drift_detection_enabled", boolStr(o.Settings.DriftDetectionEnabled)},
 				{"is_trial", boolStr(o.IsTrial)},
 				{"created_at", o.CreatedAt},
 			}
