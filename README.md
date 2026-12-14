@@ -85,6 +85,7 @@ idp job       list | run | get | approve | cancel | discard | output
 idp variable  list | set | delete
 idp vcs       list | create | delete
 idp ssh-key   list | create | update <name> | delete <name>
+idp module    list | versions <name> <provider> | publish <name> <provider> <version> | delete
 idp analyze   repo URL... | show ID | list | confirm ID | reject ID
 idp agent     list | history <job-id> | review --offline [PATH] | implement --offline REQUEST [PATH]
 idp agent skill  list | add | remove <name>
@@ -158,6 +159,29 @@ idp ssh-key create --name private-modules --private-key-file infradots_modules
 # add infradots_modules.pub as a read-only deploy key on the module repositories
 idp workspace update app --ssh-key private-modules
 ```
+
+**`module`** publishes to the organization's **private module registry**: a module is then addressed by the
+platform host, and a workspace resolves it with no credentials of its own, because the executor already
+authenticates `terraform init` with the job's token. Each organization's tarballs are encrypted in the bucket
+under a key only the registry service can read, and a version is immutable — republishing one is refused.
+
+```sh
+idp module publish vpc aws 1.4.0 --dir ./modules/vpc
+idp module list
+idp module versions vpc aws
+```
+
+```hcl
+module "vpc" {
+  source  = "app.infradots.com/acme/vpc/aws"
+  version = "~> 1.4"
+}
+```
+
+`.git`, `.terraform`, `*.tfstate*`, `.terraform.lock.hcl` and `*.tfvars` are left out of the tarball: state and
+variable files routinely hold secrets that everyone who can read the module could then read. Publishing needs
+`write_organizations` and goes to the platform host — `api.infradots.com` carries no registry route. `delete`
+unpublishes a version, so a workspace pinned to it fails its next init.
 
 **`agent skill`** manages the skills agents load. Platform skills reach every organization; adding one with the
 same name replaces it, and `--disabled` turns it off. Agents see each skill's one-line description and load its
