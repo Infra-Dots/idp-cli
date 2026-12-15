@@ -8,8 +8,9 @@ import (
 	"net/url"
 )
 
-// RegistryModule is one private module in an organization's registry. "Latest" is the most recently
-// published version, not the highest number: nothing in InfraDots parses semver.
+// RegistryModule is one private module in an organization's registry. "Latest" is the highest
+// published version -- what a `~>` constraint resolves to -- and LatestPublishedAt is when that
+// version was published, not when the module was last touched.
 type RegistryModule struct {
 	Name              string `json:"name"`
 	Provider          string `json:"provider"`

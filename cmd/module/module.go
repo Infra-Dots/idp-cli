@@ -41,6 +41,7 @@ func listRow(m api.RegistryModule) []string {
 	return []string{m.Name, m.Provider, fmt.Sprint(m.VersionCount), latest, m.LatestPublishedAt}
 }
 
+// Rows arrive highest version first, which is the order idp returns them in.
 var versionHeaders = []string{"VERSION", "SIZE", "PUBLISHED BY", "PUBLISHED", "SHA256"}
 
 func versionRow(v api.RegistryModuleVersion) []string {
