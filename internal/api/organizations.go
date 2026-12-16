@@ -1,6 +1,10 @@
 package api
 
-import "fmt"
+import (
+	"fmt"
+	"net/url"
+	"strconv"
+)
 
 // Organization represents an InfraDots organization. Its configuration is
 // nested under settings, mirroring OrganizationSerializer.
@@ -73,4 +77,73 @@ func (c *Client) CreateToken(in CreateTokenInput) (*UserToken, error) {
 // RevokeToken deletes an API token by ID.
 func (c *Client) RevokeToken(tokenID string) error {
 	return c.Delete(fmt.Sprintf("/api/users/tokens/%s/", tokenID))
+}
+
+// AuditEntry is one audit-trail event, as the organization audit endpoint returns it.
+// It mirrors what AuditMiddleware publishes: no serializer defines this shape, so the
+// fields are optional and a missing one means the writer had nothing to put there.
+type AuditEntry struct {
+	Timestamp    string         `json:"timestamp"`
+	Method       string         `json:"method"`
+	Path         string         `json:"path"`
+	User         AuditActor     `json:"user"`
+	Resource     AuditResource  `json:"resource"`
+	StatusCode   int            `json:"status_code"`
+	Organization string         `json:"organization,omitempty"`
+	Workspace    string         `json:"workspace,omitempty"`
+	RequestData  map[string]any `json:"request_data,omitempty"`
+}
+
+// AuditActor is who made the change: a user, a team token, a worker or a service account.
+type AuditActor struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Type string `json:"type"`
+}
+
+// AuditResource is what the request returned, when the response named one.
+type AuditResource struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Type string `json:"type"`
+}
+
+// AuditFilter narrows the trail. The API ignores Month without Year and Day without
+// Month, so Day alone is not a filter; Limit 0 leaves the API's default of 1000.
+type AuditFilter struct {
+	Year  string
+	Month string
+	Day   string
+	Limit int
+}
+
+// Query renders the filter as the URL query the audit endpoint takes.
+func (f AuditFilter) Query() string {
+	values := url.Values{}
+	for key, value := range map[string]string{"year": f.Year, "month": f.Month, "day": f.Day} {
+		if value != "" {
+			values.Set(key, value)
+		}
+	}
+	if f.Limit > 0 {
+		values.Set("limit", strconv.Itoa(f.Limit))
+	}
+	if len(values) == 0 {
+		return ""
+	}
+	return "?" + values.Encode()
+}
+
+// GetAuditLogs returns an organization's audit trail, newest first.
+// Reading it needs the organization write permission, so a plain member gets 403.
+func (c *Client) GetAuditLogs(orgName string, filter AuditFilter) ([]AuditEntry, error) {
+	var body struct {
+		Logs  []AuditEntry `json:"logs"`
+		Count int          `json:"count"`
+	}
+	path := fmt.Sprintf("/api/organizations/%s/audit/%s", orgName, filter.Query())
+	if err := c.Get(path, &body); err != nil {
+		return nil, err
+	}
+	return body.Logs, nil
 }
